@@ -1,0 +1,277 @@
+---
+// The whole home page. Text comes from src/i18n/copy.ts, so the English page
+// (src/pages/index.astro) and the Portuguese one (src/pages/pt/index.astro) share it.
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "../styles/site.css";
+import { copy, install, repo, post, type Lang } from "../i18n/copy";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+const other: Lang = lang === "en" ? "pt" : "en";
+const home = (l: Lang) => (l === "en" ? "/" : "/pt/");
+const site = Astro.site!;
+const art = "/illustrations/agentic-workflow-blueprint.webp";
+---
+
+<!doctype html>
+<html lang={c.htmlLang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{c.title}</title>
+  <meta name="description" content={c.description} />
+  <link rel="canonical" href={new URL(home(lang), site)} />
+  <link rel="alternate" hreflang="en" href={new URL("/", site)} />
+  <link rel="alternate" hreflang="pt-BR" href={new URL("/pt/", site)} />
+  <link rel="alternate" hreflang="x-default" href={new URL("/", site)} />
+  <link rel="alternate" type="text/markdown" href={new URL(lang === "en" ? "/index.md" : "/pt/index.md", site)} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={c.title} />
+  <meta property="og:description" content={c.description} />
+  <meta property="og:url" content={new URL(home(lang), site)} />
+  <meta property="og:image" content={new URL("/og.jpg", site)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#161716" media="(prefers-color-scheme: dark)" />
+  <script is:inline>
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href={home(lang)}>workflow<span>-</span>blueprint</a>
+      <nav>
+        <a href="#loop">{c.nav.loop}</a>
+        <a href="#contract">{c.nav.contract}</a>
+        <a href="#start">{c.nav.start}</a>
+        <a href={repo}>{c.nav.github} ↗</a>
+      </nav>
+      <div class="controls">
+        <button class="theme-toggle" type="button" aria-label={c.nav.theme} title={c.nav.theme}>
+          <svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          <svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
+        </button>
+        <div class="lang-switch" aria-label="Language">
+          {lang === "en" ? <span>EN</span> : <a href="/" hreflang="en" lang="en">EN</a>}
+          {lang === "pt" ? <span>PT</span> : <a href="/pt/" hreflang="pt-BR" lang="pt-BR">PT</a>}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="kicker">{c.hero.eyebrow}</span>
+          <h1>{c.hero.h1a} <s>{c.hero.strike}</s>.<br />{c.hero.h1b.split(" ").slice(0, 2).join(" ")} <em>{c.hero.h1b.split(" ").slice(2).join(" ")}</em></h1>
+          <p class="lede">{c.hero.lede}</p>
+          <div class="cta">
+            <div class="cmd"><code>{install}</code><button type="button" data-copy={install} data-done={c.hero.copied}>{c.hero.copy}</button></div>
+            <a href="#loop">{c.hero.see} ↓</a>
+          </div>
+        </div>
+        <figure>
+          <img src={art} alt={c.hero.art} width="1200" height="800" fetchpriority="high" />
+        </figure>
+      </div>
+    </section>
+
+    <section id="problem">
+      <div class="wrap">
+        <span class="kicker">{c.problem.kicker}</span>
+        <h2>{c.problem.h2}</h2>
+        <p class="intro">{c.problem.p}</p>
+        <ol class="levels">
+          {c.problem.levels.map((l) => (
+            <li class:list={{ good: !!l.tag }}>
+              <span class="n">{l.n}</span>
+              {l.tag && <span class="tag">{l.tag}</span>}
+              <h3>{l.name}</h3>
+              <p>{l.text}</p>
+              <p class="who">{l.who}</p>
+              <p class="cost">{l.cost}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="loop">
+      <div class="wrap">
+        <span class="kicker">{c.loop.kicker}</span>
+        <h2>{c.loop.h2}</h2>
+        <div class="loop">
+          <figure>
+            <svg viewBox="0 0 520 440" role="img" aria-label={c.loop.diagram.caption}>
+              <defs>
+                <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z" /></marker>
+                <marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-ok" d="M0,0 L10,5 L0,10 z" /></marker>
+              </defs>
+              <circle class="sun" cx="318" cy="196" r="58" />
+              <path class="line" d="M332,56 C430,66 456,200 430,314" marker-end="url(#a)" />
+              <path class="line" d="M348,360 L176,360" marker-end="url(#a)" />
+              <path class="line ok" d="M92,316 C64,210 100,76 186,58" marker-end="url(#a-ok)" />
+              <path class="line ok" d="M150,318 L212,262" marker-end="url(#a-ok)" />
+              <path class="line" d="M260,178 L260,90" marker-end="url(#a)" />
+              <text class="s" transform="rotate(-74 62 196)" x="62" y="196">{c.loop.diagram.next}</text>
+
+              <rect class="box" x="190" y="20" width="140" height="66" rx="10" />
+              <text class="t" x="260" y="49">{c.loop.diagram.route}</text>
+              <text class="s" x="260" y="70">{c.loop.diagram.routeSub}</text>
+
+              <rect class="box hot" x="182" y="180" width="156" height="78" rx="6" />
+              <text class="m" x="260" y="214">{c.loop.diagram.notebook}</text>
+              <text class="s" x="260" y="238">{c.loop.diagram.notebookSub}</text>
+
+              <rect class="box" x="350" y="320" width="140" height="66" rx="10" />
+              <text class="t" x="420" y="349">{c.loop.diagram.do}</text>
+              <text class="s" x="420" y="370">{c.loop.diagram.doSub}</text>
+
+              <rect class="box" x="30" y="320" width="146" height="66" rx="10" />
+              <text class="t" x="103" y="349">{c.loop.diagram.record}</text>
+              <text class="s" x="103" y="370">{c.loop.diagram.recordSub}</text>
+            </svg>
+            <figcaption>{c.loop.diagram.caption}</figcaption>
+          </figure>
+          <ol class="steps">
+            {c.loop.steps.map((s, i) => (
+              <li class:list={{ rec: i === 2 }}>
+                <h3>{s.name}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="runs">
+      <div class="wrap">
+        <span class="kicker">{c.runs.kicker}</span>
+        <h2>{c.runs.h2}</h2>
+        <p class="intro">{c.runs.p}</p>
+        <div class="picker" role="group" aria-label={c.runs.kicker}>
+          {c.runs.list.map((r, i) => <button type="button" data-run={i} aria-pressed={i === 0 ? "true" : "false"}>{r.label}</button>)}
+        </div>
+        <div class="run">
+          <pre class="tree" id="tree" aria-live="polite">{c.runs.list[0].tree.map(([line, cls]) => <div class={cls || undefined}>{line}</div>)}</pre>
+          <div class="panel">
+            <p class="label">{c.runs.said}</p>
+            <p class="said" id="said">“{c.runs.list[0].said}”</p>
+            <div class="metrics">
+              <div><b id="m-wf">{c.runs.list[0].wf}</b><span>{c.runs.metrics.wf}</span></div>
+              <div><b id="m-rules">{c.runs.list[0].rules}</b><span>{c.runs.metrics.rules}</span></div>
+              <div><b id="m-q">{c.runs.list[0].q}</b><span>{c.runs.metrics.q}</span></div>
+            </div>
+            <p class="label">{c.runs.learned}</p>
+            <p class="learned" id="learned">{c.runs.list[0].learned}</p>
+          </div>
+        </div>
+        <p class="footnote">{c.runs.note}</p>
+      </div>
+    </section>
+
+    <section id="contract">
+      <div class="wrap">
+        <span class="kicker">{c.contract.kicker}</span>
+        <h2>{c.contract.h2}</h2>
+        <p class="intro">{c.contract.p}</p>
+        <div class="contract">
+          <div class="sheet">
+            <header><span>{c.contract.file}</span><span>{c.contract.rev}</span></header>
+            <pre><span class="k">## Triggers</span>
+"add a payment method", "fix checkout"
+
+<span class="k">## Invariants</span>
+All calls go through PaymentService
+<span class="add">+ Amounts are integers in cents</span><span class="hand">  ↑ {c.contract.learnedNote}</span>
+
+<span class="k">## Review gate</span>
+checkout.spec passes · no float math</pre>
+          </div>
+          <dl class="sections">
+            {c.contract.sections.map(([name, q, a]) => (
+              <div>
+                <dt>{name}<span>{q}</span></dt>
+                <dd>{a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="wrap">
+        <span class="kicker">{c.why.kicker}</span>
+        <h2>{c.why.h2}</h2>
+        <div class="why" style="margin-top: 28px">
+          <div class="bad"><h3>{c.why.model.name}</h3><ul>{c.why.model.items.map((i) => <li>{i}</li>)}</ul></div>
+          <div class="good"><h3>{c.why.repo.name}</h3><ul>{c.why.repo.items.map((i) => <li>{i}</li>)}</ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <span class="kicker">{c.start.kicker}</span>
+        <h2 style="margin-bottom: 28px">{c.start.h2}</h2>
+        <ol class="start">
+          {c.start.steps.map((s) => (
+            <li><h3>{s.name}</h3><code>{s.code}</code><p>{s.text}</p></li>
+          ))}
+        </ol>
+        <p class="more">{c.start.more} <a href={post[lang]}>{c.start.postLabel}</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>{c.footer.by} <a href="https://github.com/devton">@devton</a> · <a href={repo}>GitHub</a> · <a href="/llms.txt">llms.txt</a></span>
+      <a href={home(other)} hreflang={copy[other].htmlLang}>{c.footer.other}</a>
+    </div>
+  </footer>
+
+  <script is:inline define:vars={{ runs: c.runs.list }}>
+    // copy buttons
+    for (const b of document.querySelectorAll("[data-copy]")) {
+      const label = b.textContent;
+      b.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; setTimeout(() => (b.textContent = label), 1500); } catch {}
+      });
+    }
+    // light/dark toggle: without a choice the page follows the system
+    const root = document.documentElement;
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const current = () => root.dataset.theme ?? (system.matches ? "dark" : "light");
+    for (const b of document.querySelectorAll(".theme-toggle")) {
+      b.addEventListener("click", () => {
+        const next = current() === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch {}
+      });
+    }
+    // run 1 to run 10
+    const tree = document.getElementById("tree");
+    const set = (i) => {
+      const r = runs[i];
+      for (const b of document.querySelectorAll("[data-run]")) b.setAttribute("aria-pressed", String(+b.dataset.run === i));
+      tree.replaceChildren(...r.tree.map(([line, cls]) => { const d = document.createElement("div"); d.textContent = line; if (cls) d.className = cls; return d; }));
+      document.getElementById("said").textContent = "“" + r.said + "”";
+      document.getElementById("m-wf").textContent = r.wf;
+      document.getElementById("m-rules").textContent = r.rules;
+      document.getElementById("m-q").textContent = r.q;
+      document.getElementById("learned").textContent = r.learned;
+    };
+    for (const b of document.querySelectorAll("[data-run]")) b.addEventListener("click", () => set(+b.dataset.run));
+  </script>
+</body>
+</html>
