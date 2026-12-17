@@ -1,0 +1,12 @@
+// Static assets only, no Worker code: Cloudflare serves dist/ as it is.
+// `npm run deploy:preview` publishes to the workers.dev test URL. The custom domain
+// (workflow-blueprint.com) is added only when the owner says the new page replaces the old one.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "workflow-blueprint",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
