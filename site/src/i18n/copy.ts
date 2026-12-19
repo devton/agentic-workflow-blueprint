@@ -33,7 +33,7 @@ const en = {
   title: "workflow-blueprint · Teach your agent how to learn your project",
   description:
     "A meta-skill for coding agents: your agent writes its own skills for each part of your codebase and corrects them after every job.",
-  nav: { loop: "How it learns", contract: "The contract", start: "Get started", github: "GitHub", theme: "Switch light and dark theme" },
+  nav: { loop: "How it learns", docs: "Docs", github: "GitHub", theme: "Switch light and dark theme" },
   hero: {
     eyebrow: "A meta-skill for coding agents",
     h1a: "Don't teach your agent",
@@ -128,6 +128,7 @@ const en = {
     ],
     more: "Why this skill exists and how it is used day to day:",
     postLabel: "the long read on tonlandia",
+    docs: "Read the docs",
   },
   footer: { by: "Open source, MIT. Made by", other: "Português" },
 };
@@ -139,7 +140,7 @@ const pt: Copy = {
   title: "workflow-blueprint · Ensine seu agente a aprender o seu projeto",
   description:
     "Uma meta-skill para agentes de código: o agente escreve as próprias skills de cada parte do código e corrige depois de cada trabalho.",
-  nav: { loop: "Como aprende", contract: "O contrato", start: "Começar", github: "GitHub", theme: "Alternar tema claro e escuro" },
+  nav: { loop: "Como aprende", docs: "Docs", github: "GitHub", theme: "Alternar tema claro e escuro" },
   hero: {
     eyebrow: "Uma meta-skill para agentes de código",
     h1a: "Não ensine ao seu agente",
@@ -234,6 +235,7 @@ const pt: Copy = {
     ],
     more: "Por que essa skill existe e como ela é usada no dia a dia:",
     postLabel: "o texto longo na tonlandia",
+    docs: "Ler a documentação",
   },
   footer: { by: "Código aberto, MIT. Feito por", other: "English" },
 };

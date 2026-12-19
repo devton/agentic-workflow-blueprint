@@ -1,0 +1,38 @@
+---
+// One page per bundled workflow, rendered from the real workflows/<id>/SKILL.md.
+// Contracts are written in English, so these pages exist only in English.
+import { marked } from "marked";
+import Page from "../../../layouts/Page.astro";
+import { contracts, categories, aihero } from "../../../data/workflows";
+
+export function getStaticPaths() {
+  const all = contracts();
+  return all.map((w, i) => ({ params: { id: w.id }, props: { w, prev: all[i - 1]?.id, next: all[i + 1]?.id } }));
+}
+
+const { w, prev, next } = Astro.props;
+const html = await marked.parse(w.body.replace(/^##\s+agentic-workflows-blueprint\.workflow\.[^\n]*\n/m, ""));
+const isAihero = aihero.includes(w.id);
+const crumb = isAihero ? "AI Hero · embed-aihero-radioactive" : w.category?.name.en;
+const anchor = isAihero ? "full-lifecycle" : w.category?.id;
+const repoUrl = `https://github.com/devton/agentic-workflow-blueprint/blob/main/workflows/${w.id}/SKILL.md`;
+---
+
+<Page lang="en" title={`/${w.id} · workflow-blueprint`} description={w.summary} paths={{ en: `/workflows/${w.id}/` }} markdown={`/workflows/${w.id}/SKILL.md`} current="docs">
+  <div class="wrap contract-page">
+    <nav class="crumbs"><a href="/docs/#workflows">← docs</a> / <a href={`/docs/#${anchor}`}>{crumb}</a></nav>
+    <span class="kicker">workflow</span>
+    <h1><code>/{w.id}</code></h1>
+    <p class="intro">{w.blurb?.en ?? w.summary}</p>
+    <p class="meta">
+      <a href={`/workflows/${w.id}/SKILL.md`}>SKILL.md</a> · <a href={repoUrl}>GitHub ↗</a>
+      {w.id === "radioactive" || w.id === "embed-aihero-radioactive" ? <> · <a href="/radioactive/">radioactive, explained</a></> : null}
+    </p>
+    <article class="prose contract-body" set:html={html} />
+    <nav class="pager">
+      {prev ? <a href={`/workflows/${prev}/`}>← /{prev}</a> : <span />}
+      <a href="/docs/#workflows">↑ all workflows</a>
+      {next ? <a href={`/workflows/${next}/`}>/{next} →</a> : <span />}
+    </nav>
+  </div>
+</Page>

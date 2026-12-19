@@ -1,0 +1,165 @@
+---
+// /docs/ and /pt/docs/: one page with a side index, like the old site, in the new style.
+import Page from "../layouts/Page.astro";
+import { copy, install, type Lang } from "../i18n/copy";
+import { docs } from "../i18n/docs";
+import { categories, workflowCount } from "../data/workflows";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = docs[lang];
+const c = copy[lang];
+const prefix = lang === "en" ? "" : "/pt";
+
+const tree = `skills/<project>/
+├─ SKILL.md                  orchestrator
+├─ template.json             manifest
+├─ reference/
+│  ├─ routing-matrix.md      table of contents
+│  └─ role-contracts.md      roles and handoffs
+└─ workflows/
+   └─ <workflow>/SKILL.md    one contract each
+docs/runbooks/
+└─ agent-role-system.md      operator playbook
+AGENTS.md                    + links to the above`;
+
+const templateJson = `{
+  "name": "shop",
+  "version": "1.0.0",
+  "entry": "SKILL.md",
+  "routing": "router-only",
+  "commands": [
+    { "name": "document", "description": "Docs from the diff",
+      "skill": "workflows/document/SKILL.md" },
+    { "name": "payments", "description": "Checkout, refunds, methods",
+      "skill": "workflows/payments/SKILL.md" }
+  ]
+}`;
+---
+
+<Page lang={lang} title={d.title} description={d.description} paths={{ en: "/docs/", pt: "/pt/docs/" }} current="docs">
+  <div class="wrap docs">
+    <aside class="side">
+      <nav aria-label={c.nav.docs}>
+        <p>{d.side.learn}</p>
+        <a href="#start-here">{d.side.start}</a>
+        <a href={`${prefix}/#loop`}>{d.side.loop}</a>
+        <a href="#first">{d.side.first}</a>
+        <p>{d.side.reference}</p>
+        <a href="#skill-md">{d.side.skill}</a>
+        <a href="#template-json">{d.side.template}</a>
+        <a href="#routing">{d.side.routing}</a>
+        <a href="#sections">{d.side.sections}</a>
+        <a href="#glossary">{d.side.glossary}</a>
+        <p>{d.side.workflows} ({workflowCount})</p>
+        {categories.map((cat) => <a href={`#${cat.id}`}>{cat.name[lang]} · {cat.items.length}</a>)}
+      </nav>
+    </aside>
+
+    <article class="prose">
+      <section id="start-here" class="first">
+        <span class="kicker">{d.start.kicker}</span>
+        <h1>{d.start.h1}</h1>
+        <p class="intro">{d.start.p}</p>
+        <ul class="paths">
+          {d.start.paths.map((p) => (
+            <li>
+              <a href={p.href}>
+                <span class="tag">{p.tag}</span>
+                <strong>{p.name}</strong>
+                <span>{p.text}</span>
+                <em>{p.cta} →</em>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="first">
+        <h2>{d.first.h2}</h2>
+        <p>{d.first.p}</p>
+        <ol class="steps">
+          {d.first.steps.map((s, i) => (
+            <li class:list={{ rec: i === 2 }}>
+              <h3>{s.name}</h3>
+              <p>{s.text}</p>
+              {i === 0 && <div class="cmd"><code>{install}</code><button type="button" data-copy={install} data-done={c.hero.copied}>{c.hero.copy}</button></div>}
+              {i === 1 && <code class="say">blueprint this project.</code>}
+            </li>
+          ))}
+        </ol>
+        <figure>
+          <pre class="tree">{tree}</pre>
+          <figcaption>{d.first.treeCaption}</figcaption>
+        </figure>
+      </section>
+
+      <section id="skill-md">
+        <h2>{d.skill.h2}</h2>
+        <p>{d.skill.p}</p>
+        <ul class="ticks">{d.skill.points.map((p) => <li>{p}</li>)}</ul>
+      </section>
+
+      <section id="template-json">
+        <h2>{d.template.h2}</h2>
+        <p>{d.template.p}</p>
+        <pre class="code">{templateJson}</pre>
+      </section>
+
+      <section id="routing">
+        <h2>{d.routing.h2}</h2>
+        <p>{d.routing.p}</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>{d.routing.head.map((h) => <th>{h}</th>)}</tr></thead>
+            <tbody>{d.routing.rows.map((r) => <tr><td>{r[0]}</td><td><code>{r[1]}</code></td><td><code>{r[2]}</code></td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sections">
+        <h2>{d.sections.h2}</h2>
+        <p>{d.sections.p}</p>
+        <dl class="sections">
+          {c.contract.sections.map(([name, q, a]) => (
+            <div><dt>{name}<span>{q}</span></dt><dd>{a}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="glossary">
+        <h2>{d.glossary.h2}</h2>
+        <dl class="glossary">
+          {d.glossary.items.map(([t, def]) => <div><dt>{t}</dt><dd>{def}</dd></div>)}
+        </dl>
+      </section>
+
+      <section id="workflows">
+        <h2>{d.catalog.h2} <small>{workflowCount}</small></h2>
+        <p>{d.catalog.p}</p>
+        {categories.map((cat) => (
+          <div class="category" id={cat.id}>
+            <h3>{cat.name[lang]}</h3>
+            <ul class="wf">
+              {cat.items.map((w) => (
+                <li><a href={`/workflows/${w.id}/`}><code>{w.id}</code><span>{w.blurb[lang]}</span></a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    </article>
+  </div>
+  <script slot="scripts" is:inline>
+    // side index: mark the section in view
+    const links = [...document.querySelectorAll('.side a[href^="#"]')];
+    const targets = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+    const spy = () => {
+      let on = -1;
+      targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top < 120) on = i; });
+      links.forEach((a, i) => a.classList.toggle("on", i === on));
+    };
+    addEventListener("scroll", spy, { passive: true });
+    spy();
+  </script>
+</Page>

@@ -1,0 +1,112 @@
+---
+// Shell of every page: head tags, top bar (nav, theme toggle, EN/PT), footer and the small scripts.
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "../styles/site.css";
+import { copy, repo, type Lang } from "../i18n/copy";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  // site path of the same page in each language. A language without one gets its docs home.
+  paths: Partial<Record<Lang, string>>;
+  // site path of the Markdown version of this page, for agents
+  markdown?: string;
+  // which top nav item is this page
+  current?: "home" | "radioactive" | "docs";
+}
+
+const { lang, title, description, paths, markdown, current } = Astro.props;
+const c = copy[lang];
+const site = Astro.site!;
+const other: Lang = lang === "en" ? "pt" : "en";
+const otherPath = paths[other] ?? (other === "en" ? "/docs/" : "/pt/docs/");
+const prefix = lang === "en" ? "" : "/pt";
+const self = paths[lang] ?? Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={c.htmlLang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={new URL(self, site)} />
+  {paths.en && <link rel="alternate" hreflang="en" href={new URL(paths.en, site)} />}
+  {paths.pt && <link rel="alternate" hreflang="pt-BR" href={new URL(paths.pt, site)} />}
+  {paths.en && <link rel="alternate" hreflang="x-default" href={new URL(paths.en, site)} />}
+  {markdown && <link rel="alternate" type="text/markdown" href={new URL(markdown, site)} />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={new URL(self, site)} />
+  <meta property="og:image" content={new URL("/og.jpg", site)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#161716" media="(prefers-color-scheme: dark)" />
+  <script is:inline>
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href={`${prefix}/`}>workflow<span>-</span>blueprint</a>
+      <nav>
+        <a href={`${prefix}/#loop`} aria-current={current === "home" ? "page" : undefined}>{c.nav.loop}</a>
+        <a href={`${prefix}/radioactive/`} aria-current={current === "radioactive" ? "page" : undefined}>radioactive</a>
+        <a href={`${prefix}/docs/`} aria-current={current === "docs" ? "page" : undefined}>{c.nav.docs}</a>
+        <a href={repo}>{c.nav.github} ↗</a>
+      </nav>
+      <div class="controls">
+        <button class="theme-toggle" type="button" aria-label={c.nav.theme} title={c.nav.theme}>
+          <svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          <svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
+        </button>
+        <div class="lang-switch" aria-label="Language">
+          {lang === "en" ? <span>EN</span> : <a href={otherPath} hreflang="en" lang="en">EN</a>}
+          {lang === "pt" ? <span>PT</span> : <a href={otherPath} hreflang="pt-BR" lang="pt-BR">PT</a>}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="content">
+    <slot />
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>{c.footer.by} <a href="https://github.com/devton">@devton</a> · <a href={repo}>GitHub</a> · <a href={`${prefix}/docs/`}>{c.nav.docs}</a> · <a href="/llms.txt">llms.txt</a></span>
+      <a href={otherPath} hreflang={copy[other].htmlLang}>{c.footer.other}</a>
+    </div>
+  </footer>
+
+  <script is:inline>
+    // copy buttons
+    for (const b of document.querySelectorAll("[data-copy]")) {
+      const label = b.textContent;
+      b.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; setTimeout(() => (b.textContent = label), 1500); } catch {}
+      });
+    }
+    // light/dark toggle: without a choice the page follows the system
+    const root = document.documentElement;
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const current = () => root.dataset.theme ?? (system.matches ? "dark" : "light");
+    for (const b of document.querySelectorAll(".theme-toggle")) {
+      b.addEventListener("click", () => {
+        const next = current() === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch {}
+      });
+    }
+  </script>
+  <slot name="scripts" />
+</body>
+</html>
