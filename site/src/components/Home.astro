@@ -1,71 +1,16 @@
 ---
 // The whole home page. Text comes from src/i18n/copy.ts, so the English page
 // (src/pages/index.astro) and the Portuguese one (src/pages/pt/index.astro) share it.
-import "@fontsource-variable/newsreader/opsz.css";
-import "@fontsource-variable/newsreader/opsz-italic.css";
-import "../styles/site.css";
-import { copy, install, repo, post, type Lang } from "../i18n/copy";
+import Page from "../layouts/Page.astro";
+import { copy, install, post, type Lang } from "../i18n/copy";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = copy[lang];
-const other: Lang = lang === "en" ? "pt" : "en";
-const home = (l: Lang) => (l === "en" ? "/" : "/pt/");
-const site = Astro.site!;
 const art = "/illustrations/agentic-workflow-blueprint.webp";
 ---
 
-<!doctype html>
-<html lang={c.htmlLang}>
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>{c.title}</title>
-  <meta name="description" content={c.description} />
-  <link rel="canonical" href={new URL(home(lang), site)} />
-  <link rel="alternate" hreflang="en" href={new URL("/", site)} />
-  <link rel="alternate" hreflang="pt-BR" href={new URL("/pt/", site)} />
-  <link rel="alternate" hreflang="x-default" href={new URL("/", site)} />
-  <link rel="alternate" type="text/markdown" href={new URL(lang === "en" ? "/index.md" : "/pt/index.md", site)} />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content={c.title} />
-  <meta property="og:description" content={c.description} />
-  <meta property="og:url" content={new URL(home(lang), site)} />
-  <meta property="og:image" content={new URL("/og.jpg", site)} />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#161716" media="(prefers-color-scheme: dark)" />
-  <script is:inline>
-    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
-  </script>
-</head>
-<body>
-  <a class="skip" href="#content">Skip</a>
-
-  <header class="top">
-    <div class="wrap">
-      <a class="brand" href={home(lang)}>workflow<span>-</span>blueprint</a>
-      <nav>
-        <a href="#loop">{c.nav.loop}</a>
-        <a href="#contract">{c.nav.contract}</a>
-        <a href="#start">{c.nav.start}</a>
-        <a href={repo}>{c.nav.github} ↗</a>
-      </nav>
-      <div class="controls">
-        <button class="theme-toggle" type="button" aria-label={c.nav.theme} title={c.nav.theme}>
-          <svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
-          <svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
-        </button>
-        <div class="lang-switch" aria-label="Language">
-          {lang === "en" ? <span>EN</span> : <a href="/" hreflang="en" lang="en">EN</a>}
-          {lang === "pt" ? <span>PT</span> : <a href="/pt/" hreflang="pt-BR" lang="pt-BR">PT</a>}
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="content">
+<Page lang={lang} title={c.title} description={c.description} paths={{ en: "/", pt: "/pt/" }} markdown={lang === "en" ? "/index.md" : "/pt/index.md"} current="home">
     <section class="hero">
       <div class="wrap">
         <div>
@@ -228,37 +173,11 @@ checkout.spec passes · no float math</pre>
             <li><h3>{s.name}</h3><code>{s.code}</code><p>{s.text}</p></li>
           ))}
         </ol>
+        <p class="more"><a href={lang === "en" ? "/docs/" : "/pt/docs/"}>{c.start.docs} →</a></p>
         <p class="more">{c.start.more} <a href={post[lang]}>{c.start.postLabel}</a>.</p>
       </div>
     </section>
-  </main>
-
-  <footer class="site">
-    <div class="wrap">
-      <span>{c.footer.by} <a href="https://github.com/devton">@devton</a> · <a href={repo}>GitHub</a> · <a href="/llms.txt">llms.txt</a></span>
-      <a href={home(other)} hreflang={copy[other].htmlLang}>{c.footer.other}</a>
-    </div>
-  </footer>
-
-  <script is:inline define:vars={{ runs: c.runs.list }}>
-    // copy buttons
-    for (const b of document.querySelectorAll("[data-copy]")) {
-      const label = b.textContent;
-      b.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; setTimeout(() => (b.textContent = label), 1500); } catch {}
-      });
-    }
-    // light/dark toggle: without a choice the page follows the system
-    const root = document.documentElement;
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    const current = () => root.dataset.theme ?? (system.matches ? "dark" : "light");
-    for (const b of document.querySelectorAll(".theme-toggle")) {
-      b.addEventListener("click", () => {
-        const next = current() === "dark" ? "light" : "dark";
-        root.dataset.theme = next;
-        try { localStorage.setItem("theme", next); } catch {}
-      });
-    }
+  <script slot="scripts" is:inline define:vars={{ runs: c.runs.list }}>
     // run 1 to run 10
     const tree = document.getElementById("tree");
     const set = (i) => {
@@ -273,5 +192,4 @@ checkout.spec passes · no float math</pre>
     };
     for (const b of document.querySelectorAll("[data-run]")) b.addEventListener("click", () => set(+b.dataset.run));
   </script>
-</body>
-</html>
+</Page>

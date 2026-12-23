@@ -1,0 +1,109 @@
+---
+// /radioactive/ and /pt/radioactive/: the full-lifecycle workflow, classic and embed-aihero.
+// Phases follow workflows/radioactive/SKILL.md and workflows/embed-aihero-radioactive/SKILL.md.
+import Page from "../layouts/Page.astro";
+import type { Lang } from "../i18n/copy";
+import { radioactive } from "../i18n/docs";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const r = radioactive[lang];
+
+// how much of the output is still unproven after each phase (the bar), and which phases are
+// conditional or write knowledge back to skills/
+const classic = r.phases.map(([name, note], i) => ({
+  name, note,
+  unproven: [100, 95, 95, 85, 80, 70, 40, 20, 5, 0, 0][i],
+  when: i === 2 ? "cond" : i >= 9 ? "learn" : "",
+}));
+const aihero = r.aiphases.map(([name, note], i) => ({
+  name, note,
+  unproven: [100, 95, 90, 85, 80, 80, 75, 70, 60, 35, 20, 5, 0, 0][i],
+  when: i === 4 || i === 5 ? "cond" : i >= 12 ? "learn" : "",
+}));
+---
+
+<Page lang={lang} title={r.title} description={r.description} paths={{ en: "/radioactive/", pt: "/pt/radioactive/" }} current="radioactive">
+  <section class="hero rad">
+    <div class="wrap">
+      <div>
+        <span class="kicker">{r.kicker}</span>
+        <h1>radioactive</h1>
+        <p class="lede">{r.lede}</p>
+        <a href="/workflows/radioactive/">{r.contract} →</a>
+      </div>
+      <pre class="decay" aria-hidden="true"><span class="u">Plan       ████████░░</span>  code reads
+<span class="u">Execute    ██████░░░░</span>  git diff
+<span class="u">Tests      ███░░░░░░░</span>  test output
+<span class="u">Review     █░░░░░░░░░</span>  findings
+<span class="l">Blueprints ░░░░░░░░░░</span>  findings → rules</pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">{r.pipeline.kicker}</span>
+      <h2>{r.pipeline.h2}</h2>
+      <ol class="phases">
+        {classic.map((p, i) => (
+          <li class={p.when || undefined}>
+            <span class="num">{String(i + 1).padStart(2, "0")}</span>
+            <strong>{p.name}</strong>
+            <span class="note">{p.note}</span>
+            <span class="bar"><i style={`width:${p.unproven}%`} /></span>
+          </li>
+        ))}
+      </ol>
+      <p class="legend"><span class="k-u" />{r.pipeline.legend[0]} <span class="k-l" />{r.pipeline.legend[1]} <span class="k-c" />{r.pipeline.legend[2]}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap contract">
+      <div>
+        <span class="kicker">{r.p10.kicker}</span>
+        <h2>{r.p10.h2}</h2>
+        <p class="intro">{r.p10.p}</p>
+      </div>
+      <div class="sheet">
+        <header><span>skills/shop/workflows/payments/SKILL.md</span><span>phase 10</span></header>
+        <pre> <span class="k">## Invariants</span>
+ - All calls go through PaymentService
+<span class="add">+ - Amounts are integers in cents
++   (review, run 2: float rounding on refunds)</span>
+ <span class="k">## Review gate</span>
+ - checkout.spec passes
+<span class="add">+ - no parseFloat in payments/</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">{r.variant.kicker}</span>
+      <h2>{r.variant.h2}</h2>
+      <p class="intro">{r.variant.p} <a href="/workflows/embed-aihero-radioactive/">{r.contract} →</a></p>
+      <ol class="phases">
+        {aihero.map((p, i) => (
+          <li class={p.when || undefined}>
+            <span class="num">{String(i + 1).padStart(2, "0")}</span>
+            <strong>{p.name}</strong>
+            <span class="note">{p.note}</span>
+            <span class="bar"><i style={`width:${p.unproven}%`} /></span>
+          </li>
+        ))}
+      </ol>
+      <ul class="facts">
+        {r.facts.map(([t, x]) => <li><h3>{t}</h3><p>{x}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <ul class="facts">
+        {r.keep.map(([t, x]) => <li><h3>{t}</h3><p>{x}</p></li>)}
+      </ul>
+    </div>
+  </section>
+</Page>
